@@ -151,7 +151,10 @@ const KIND={
     B(g,w-.5,.12,.3,m,0,.15,.3,.03);B(g,w-.9,1,.05,walnut(),0,1.1,.24,.03);B(g,w-.9,1,.05,walnut(),0,-1.1,.24,.03);B(g,1.4,.5,.05,mat('#f5eedc'),0,.52,.36,.01);
     for(const x of [-.16,.16])B(g,.14,.07,.35,brass(),x,-h/2+.16,.4,.03)}},
   dresser:{name:'Dresser',w:5,h:2.7,d:1.6,lb:150,cap:420,mat:'wood',price:[95,340],wt:.9,build(g,w,h,d){drawers(g,w,h,d,3,3,walnut())}},
-  chest:{name:'Chest of drawers',w:2.8,h:4.2,d:1.6,lb:115,cap:380,mat:'wood',price:[85,300],wt:.9,build(g,w,h,d){drawers(g,w,h,d,1,5,oak())}},
+  chest:{name:'Chest of drawers',w:2.8,h:4.2,d:1.6,lb:115,cap:380,mat:'wood',price:[85,300],wt:1,pull:1.7,build(g,w,h,d){ // seen from the side, so the drawers can slide out
+    const m=oak(),n=4,ih=(h-.5)/n;B(g,w-.1,h-.1,.12,m,0,0,-d/2+.06,.02);B(g,w,.16,d,m,0,h/2-.08,0,.05);B(g,w-.06,.14,d,m,0,-h/2+.26,0,.03);B(g,.16,h-.1,d,m,-w/2+.08,.02,0,.03);for(const s of [-1,1])for(const z of [-1,1])B(g,.16,.24,.16,dark(),s*(w/2-.16),-h/2+.12,z*(d/2-.16),.03);
+    const cs=['#d9503f','#4c8fd6','#ffd23f','#5fc77a'];g.userData.goods=Array.from({length:n},(_,i)=>{const s=sub(g,.07,-h/2+.36+ih*(i+.5),.03),W2=w-.34,H2=ih-.1;B(s,W2,H2-.12,d-.24,mat('#f6d9a6',{t:'wood',r:.7}),-.03,-.05,0,.03);B(s,.12,H2,d-.1,walnut(),W2/2+.02,0,0,.03);add(s,new THREE.SphereGeometry(.075,10,8),brass(),W2/2+.13,0,.25);
+      for(let j=0;j<4;j++)B(s,.5,.14,d-.5,cloth(cs[(i+j)%4]),-W2/2+.36+j*.56,H2/2-.1,0,.06);return s})}},
   night:{name:'Nightstand',w:1.9,h:2,d:1.5,lb:40,cap:260,mat:'wood',price:[45,130],wt:1.1,build(g,w,h,d){drawers(g,w,h,d,1,2,oak())}},
   clock:{name:"Grandpa's clock",w:1.7,h:5.6,d:1.2,lb:100,cap:220,mat:'wood',price:[220,900],wt:.5,build(g,w,h,d){
     const m=dark();B(g,1.25,2.9,d-.3,m,0,-.35,0,.05);B(g,w,.95,d,m,0,-h/2+.48,0,.06);B(g,w-.05,1.4,d-.1,m,0,1.75,0,.06);B(g,w,.16,d,m,0,2.5,0,.05);B(g,.9,.3,d-.3,m,0,h/2-.15,0,.12);
@@ -186,7 +189,7 @@ const KIND={
       for(const s of [-1,1])B(g,.1,.26,.14,chrome(),s*.42,.44,0,.03);B(g,.95,.13,.2,black(),0,h/2-.07,0,.06)}},
   weights:{name:'Dumbbells',w:2.2,h:1.1,d:1.5,lb:140,cap:500,mat:'metal',price:[10,25],wt:1.1,build(g,w,h,d){for(const z of [-.4,.4]){const b=C(g,.1,.1,1.4,chrome(),0,0,z,12);b.rotation.z=Math.PI/2;
       for(const s of [-1,1])for(const [x,r] of [[.5,.55],[.72,.55],[.95,.44]]){const o=C(g,r,r,.19,mat('#33343b',{r:.45,m:.5}),s*x,0,z,8);o.rotation.set(Math.PI/8*0,0,Math.PI/2)}}}},
-  bbq:{name:'Grill',w:3.9,h:3.6,d:1.9,lb:95,cap:200,mat:'metal',price:[60,190],wt:.8,fix:[[0,.95,2.2,1.7],[0,.35,3.9,.3],[0,-1,2,1.6]],build(g,w,h,d){const k=mat('#26262b',{r:.35,m:.4});
+  bbq:{name:'Grill',w:3.9,h:3.6,d:1.9,lb:95,cap:200,mat:'metal',price:[60,190],wt:.8,fix:[[0,.9,2.2,1.7,.45],[0,.35,3.9,.3],[0,-1,2,1.6]],build(g,w,h,d){const k=mat('#26262b',{r:.35,m:.4});
       B(g,2.2,.7,d-.2,k,0,.35,0,.1);B(g,2.2,1,d-.1,mat('#b8261f',{r:.25,m:.3}),0,1.25,0,.4);B(g,1.2,.09,.1,chrome(),0,1.05,d/2+.06,.04);Cz(g,.17,.04,chrome(),0,1.45,d/2-.04);
       for(const s of [-1,1]){B(g,.9,.14,d-.5,steel(),s*1.5,.42,0,.03);B(g,.14,1.9,.14,k,s*.9,-.85,.6,.02);Cz(g,.1,.1,chrome(),s*.55,.3,d/2-.06)}
       B(g,2,.12,1.4,k,0,-1.3,0,.03);Cz(g,.3,.18,black(),-.9,-h/2+.3,.72);Cz(g,.3,.18,black(),.9,-h/2+.3,.72);C(g,.36,.36,.85,white(),.1,-.82,0,20)}},
@@ -196,14 +199,68 @@ const KIND={
       rod(g,-1.55,-.6,-.2,-.7,.05,r);rod(g,-1.55,-.6,-.6,.75,.045,r);rod(g,-.2,-.7,-.65,1.05,.065,r);rod(g,-.6,.75,1,.85,.07,r);rod(g,-.2,-.7,1.05,.7,.07,r);rod(g,1.55,-.6,.95,1.2,.06,r);
       B(g,.75,.14,.35,black(),-.72,1.15,0,.06);B(g,.35,.1,1.1,black(),.95,1.3,0,.04);Cz(g,.24,.06,chrome(),-.2,-.7,.12);rod(g,-.2,-.7,.1,-1.15,.035,chrome(),.18);B(g,.3,.07,.2,black(),.12,-1.17,.24,.02)}},
   tote:{name:'Storage tote',w:2.6,h:1.6,d:1.7,lb:45,cap:260,mat:'plastic',price:[20,45],wt:1.3,build(g,w,h,d){const k=mat('#2c2d33',{r:.5}),y=mat('#f5c21a',{r:.4});B(g,w-.24,h-.25,d-.2,k,0,-.12,0,.1);for(let i=-3;i<4;i++)B(g,.1,h-.55,.06,k,i*.31,-.18,d/2-.08,.02);B(g,w,.28,d,y,0,h/2-.14,0,.07);for(const s of [-1,1])B(g,.24,.2,.5,y,s*(w/2-.1),h/2-.3,0,.04)}},
+  /* ----- Things that spill, roll and bounce ----- */
+  golf:{name:'Golf clubs',w:1.4,h:4.2,d:1.3,lb:35,cap:90,mat:'fabric',price:[90,260],wt:1,fix:[[0,-.55,1.4,3.1],[0,1.5,1.1,1]],
+    spill:{say:'Clubs everywhere!',at:1,mouth:1,fix:1,parts:['club0','club1','club2','club3','club4','gball','gball','gball']},build(g,w,h,d){
+      const c=mat('#22577a',{r:.6}),l=mat('#f4ead6',{r:.6});C(g,.58,.52,2.7,c,0,-.62,0,24);C(g,.64,.64,.3,l,0,.85,0,24);C(g,.57,.6,.3,l,0,-1.95,0,24);C(g,.56,.56,.04,black(),0,1,0,20);
+      B(g,.8,1.1,.3,l,0,-1.05,.5,.1);B(g,.7,.5,.24,mat('#d9503f',{r:.6}),0,.15,.53,.08);rod(g,-.58,.6,-.72,-.9,.06,l);for(const s of [-1,1])rod(g,s*.2,.6,s*.55,-2.05,.03,chrome(),-.5);
+      g.userData.goods=[0,1,2,3,4].map(i=>{const s=sub(g,-.34+i*.17,1,(i%2-.5)*.4);s.rotation.z=.12-i*.06;const q=clubMesh(i);q.position.y=-.75+(i%3)*.1;s.add(q);return s})}},
+  toys:{name:'Toy bin',w:2.4,h:2,d:1.8,lb:20,cap:120,mat:'plastic',price:[15,40],wt:1.2,fix:[[0,-.15,2.4,1.7]],
+    spill:{say:'Toys on the loose!',at:.95,mouth:.9,parts:['ball0','block0','ball1','block1','ball2','block2','ball3']},build(g,w,h,d){
+      const m=mat('#4c8fd6',{r:.45}),y=mat('#ffd23f',{r:.4});B(g,w-.2,1.55,d-.2,m,0,-.2,0,.1);B(g,w,.22,d,y,0,.58,0,.08);B(g,w-.35,.06,d-.35,mat('#2b4f80'),0,.68,0,.02);
+      for(const [x,c] of [[-.6,'#ff6b57'],[0,'#ffd23f'],[.6,'#5fc77a']])Cz(g,.22,.06,mat(c,{r:.5}),x,-.2,d/2-.08);
+      g.userData.goods=['ball0','block0','ball1','block1','ball2','block2','ball3'].map((k,i)=>{const s=sub(g,-.78+i*.26,.66+(i%2)*.06,(i%3-1)*.4);s.add(LOOSE(k).g);return s})}},
+  books:{name:'Bookcase',w:3,h:5,d:1.2,lb:110,cap:320,mat:'wood',price:[90,240],wt:.9,
+    spill:{say:'There go the books!',at:1.1,parts:Array.from({length:9},(_,i)=>'book'+i)},build(g,w,h,d){
+      const m=walnut();B(g,w,h,.12,m,0,0,-d/2+.06,.02);for(const s of [-1,1])B(g,.16,h,d,m,s*(w/2-.08),0,0,.03);for(let i=0;i<5;i++)B(g,w-.1,.15,d-.04,m,0,-h/2+.08+i*(h-.16)/4,0,.02);
+      const cs=['#c8453b','#2f7f83','#e9b44c','#5a4a8a','#3f8a55'];for(let i=0;i<12;i++){const r=i/3|0;B(g,.2,.8-(i%3)*.06,.75,mat(cs[(i*3)%5],{r:.8}),.55+(i%3)*.25,-h/2+.58+r*1.21-(i%3)*.03,-.05,.02)}
+      g.userData.goods=Array.from({length:9},(_,i)=>{const s=sub(g,-1.15+(i%3)*.42,-h/2+.62+((i/3|0)+ (i>5?1:0))*1.21,.05);s.add(LOOSE('book'+i).g);return s})}},
+  bowl:{name:'Bowling ball',w:1.1,h:1.1,d:1.1,lb:22,cap:900,mat:'metal',price:[20,60],wt:1,roll:1,circ:[[0,0,.55]],build(g){
+      add(g,new THREE.SphereGeometry(.55,32,24),mat('#4b2a86',{r:.08,m:.15,e:1.6}));for(const [x,y] of [[-.1,.16],[.1,.16],[0,-.04]]){const o=Cz(g,.055,.05,black(),x,y,Math.sqrt(.3-x*x-y*y));}
+      const t=add(g,new THREE.TorusGeometry(.548,.012,6,40),mat('#c9a2ff',{r:.2}));t.rotation.y=1.2}},
+  yoga:{name:'Exercise ball',w:2.3,h:2.3,d:2.3,lb:12,cap:45,mat:'rubber',price:[25,25],wt:.9,roll:1,circ:[[0,0,1.15]],build(g){
+      const m=mat('#ee5d8f',{r:.35,e:1});add(g,new THREE.SphereGeometry(1.13,36,26),m);for(let i=-3;i<4;i++){const y=i*.27,o=add(g,new THREE.TorusGeometry(Math.sqrt(1.28-y*y),.022,6,40),mat('#ff8db3',{r:.4}),0,y,0);o.rotation.x=Math.PI/2}Cz(g,.07,.03,white(),.3,.25,1.07)}},
+  office:{name:'Office chair',w:2,h:3.7,d:1.8,lb:30,cap:110,mat:'plastic',price:[60,140],wt:1,scoot:1,slick:2,fix:[[.05,-.35,1.8,.4],[-.72,.9,.3,1.9],[0,-1.55,1.9,.6],[0,-.9,.24,.8]],build(g,w,h,d){
+      const k=mat('#2c2d33',{r:.5}),c=cloth('#3f6fb5');B(g,1.8,.4,1.6,c,.05,-.35,0,.16);const b=B(g,.3,1.9,1.5,c,-.74,.9,0,.14);b.rotation.z=.05;B(g,.12,.9,.3,k,-.86,0,0,.04);C(g,.1,.1,.9,chrome(),0,-.95,0,14);
+      for(const z of [-.72,.72]){B(g,1.1,.1,.2,k,.1,.28,z,.04);B(g,.1,.5,.12,k,.1,.02,z,.03)}B(g,1.8,.12,.18,k,0,-1.38,.1,.05);B(g,.18,.12,1.5,k,0,-1.38,0,.05);for(const [x,z] of [[-.8,.1],[.8,.1],[0,.72],[0,-.72]])Cz(g,.19,.16,black(),x,-h/2+.19,z)}},
+  tramp:{name:'Mini trampoline',w:3.8,h:1,d:2.8,lb:25,cap:330,mat:'spring',price:[30,70],wt:.5,bounce:.8,build(g,w,h,d){
+      const f=mat('#ff7a3d',{r:.4});const r=add(g,new THREE.TorusGeometry(1.72,.16,12,44),f,0,h/2-.16,0);r.rotation.x=Math.PI/2;r.scale.set(1,.72,1);const m=g.userData.net=keep(C(g,1.62,1.62,.06,mat('#24252b',{r:.8}),0,h/2-.1,0,40));m.scale.z=.72;
+      for(const [x,z] of [[-1.5,.5],[1.5,.5],[-1.1,-.9],[1.1,-.9],[0,1.1]])C(g,.07,.07,h-.15,chrome(),x,-.07,z,10)}},
+  tank:{name:'Fish tank',w:3,h:2,d:1.3,lb:120,cap:70,mat:'glass',price:[90,180],wt:.9,glass:[0,0,2.8,1.75,.62],tip:{at:.62,act:'flood'},build(g,w,h,d){
+      const k=black();for(const y of [-1,1])for(const z of [-1,1])B(g,w,.13,.1,k,0,y*(h/2-.065),z*(d/2-.05),.02);for(const y of [-1,1])for(const s of [-1,1])B(g,.1,.13,d,k,s*(w/2-.05),y*(h/2-.065),0,.02);
+      B(g,w-.1,.26,d-.12,mat('#e9cf96',{r:1}),0,-h/2+.2,0,.05);for(const [x,c,n] of [[-1,'#3f9a4b',5],[.95,'#5fb65a',4]])for(let i=0;i<n;i++){const o=B(g,.07,.5+(i%3)*.16,.05,mat(c),x+(i-2)*.1,-.42,-.1+(i%2)*.2,.02);o.rotation.z=(i-2)*.1}
+      const q=mat('#b9a7d6',{r:.9});B(g,.5,.5,.4,q,0,-.45,-.1,.04);for(const s of [-1,1])C(g,.13,.15,.75,q,s*.3,-.35,-.1,12);for(const s of [-1,1])add(g,new THREE.ConeGeometry(.18,.25,12),mat('#e8825a'),s*.3,.14,-.1);
+      const wa=g.userData.water=keep(new THREE.Mesh(new THREE.BoxGeometry(w-.14,1.5,d-.16,10,1,1),new THREE.MeshStandardMaterial({color:'#2b9ad6',transparent:true,opacity:.66,roughness:.08,envMapIntensity:1.3,depthWrite:false})));g.add(wa);
+      const gl=keep(new THREE.Mesh(new THREE.BoxGeometry(w-.06,h-.1,d-.04),new THREE.MeshStandardMaterial({color:'#dff4ff',transparent:true,opacity:.16,roughness:.03,metalness:.2,envMapIntensity:2,depthWrite:false})));g.add(gl)}},
+  bean:{name:'Bean bag',w:2.5,h:2.1,d:2.3,lb:14,cap:99999,mat:'fabric',price:[20,60],wt:1.2,bean:1,build(g,w,h,d){
+      const q=new THREE.SphereGeometry(1,36,26),p=q.attributes.position;for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)].map(a=>Math.sign(a)*Math.pow(Math.abs(a),.62));const f=1+.025*Math.sin(Math.atan2(v[2],v[0])*9);p.setXYZ(i,v[0]*w/2*f*.985,v[1]*h/2*.985,v[2]*d/2*f)}q.computeVertexNormals();
+      add(g,q,cloth('#8b5fc9'));C(g,.14,.18,.09,cloth('#6d44ab'),0,h/2-.02,0,14);for(let i=0;i<3;i++){const t=add(g,new THREE.TorusGeometry(1,.012,5,40),mat('#b894ec',{r:.9}));t.scale.set(w*.49,h*.47,1);t.rotation.y=(i-1)*.95;t.position.z=.0}}},
+  paint:{name:'Paint cans',w:2.1,h:1.25,d:1.1,lb:45,cap:240,mat:'metal',price:[25,40],wt:1.1,tip:{at:1.25,act:'splat'},build(g,w,h,d){
+      const c=PAINT[Math.random()*PAINT.length|0];g.userData.paint=c;for(const s of [-1,1]){const x=s*.53;C(g,.5,.5,1.12,steel(),x,-.06,0,28);C(g,.51,.51,.62,mat(s<0?c:'#fff6ea',{r:.5}),x,-.08,0,28);C(g,.47,.47,.08,chrome(),x,h/2-.06,0,28);C(g,.512,.512,.16,mat(s<0?'#fff6ea':c,{r:.5}),x,-.08,0,28);
+        const t=add(g,new THREE.TorusGeometry(.47,.02,6,24,Math.PI),chrome(),x,.1,.12);t.rotation.set(.9,0,Math.PI)}B(g,.05,.5,.03,mat(c,{r:.3}),-.3,.3,.49,.01)}},
   small:{name:'Book box',w:1.6,h:1.3,d:1.4,lb:50,cap:230,mat:'carton',price:[15,30],wt:2.4,build:carton('small')},
   medium:{name:'Medium carton',w:1.8,h:1.7,d:1.6,lb:32,cap:150,mat:'carton',price:[25,50],wt:2.6,build:carton('medium')},
   large:{name:'Large carton',w:2.4,h:2,d:1.7,lb:34,cap:110,mat:'carton',price:[40,75],wt:2.2,build:carton('large')},
   dish:{name:'Dish pack',w:1.8,h:2.5,d:1.7,lb:60,cap:170,mat:'carton',price:[110,260],wt:1.5,build:carton('dish')},
   ward:{name:'Wardrobe box',w:2,h:4,d:1.7,lb:45,cap:110,mat:'carton',price:[45,90],wt:1,build:carton('ward')},
 };
+const PAINT=['#e0457b','#2f9fd8','#f2b21c','#5dbb4a'];
 /* Words for the bill: [first, second] */
-const HURT={carton:['Crushed','Pancaked'],wood:['Scratched','Split'],fabric:['Torn','Shredded'],glass:['Cracked','Shattered'],metal:['Dented','Bashed in'],ceramic:['Dumped','Smashed'],plastic:['Bent','Snapped']};
+const HURT={carton:['Crushed','Pancaked'],wood:['Scratched','Split'],fabric:['Torn','Shredded'],glass:['Cracked','Shattered'],metal:['Dented','Bashed in'],ceramic:['Dumped','Smashed'],plastic:['Bent','Snapped'],rubber:['Popped','Popped'],spring:['Ripped','Flattened']};
+
+/* ---------- Loose bits that spill out. Each returns its look (g) and its physics shape ---------- */
+function clubMesh(i){const g=new THREE.Group();C(g,.045,.03,2.9,chrome(),0,0,0,8);C(g,.06,.055,.75,black(),0,-1.1,0,8);
+  if(i<2){const o=add(g,new THREE.SphereGeometry(.25,16,12),mat(i?'#d9503f':'#22577a',{r:.5}),.1,1.5,0);o.scale.set(1.15,.75,.9)}else{const o=B(g,.4,.24,.1,steel(),.14,1.48,0,.03);o.rotation.z=-.25}
+  return merge(g)}
+function LOOSE(k){
+  const i=+k.slice(-1)||0,t=k.replace(/\d/,''),g=new THREE.Group();
+  if(t==='club'){g.add(clubMesh(i));return {g,box:[[0,0,.1,2.9],[.12,1.5,.42,.3]],lb:4}}
+  if(t==='gball'){add(g,new THREE.SphereGeometry(.13,14,10),white());return {g,r:.13,lb:2,bounce:.6}}
+  if(t==='ball'){const r=[.36,.28,.4,.25][i],cs=['#ff6b57','#5fc77a','#ffd23f','#b07bea'];add(g,new THREE.SphereGeometry(r,22,16),mat(cs[i],{r:.35}));add(g,new THREE.TorusGeometry(r,.035,6,28),white());return {g,r,lb:3,bounce:.78}}
+  if(t==='block'){const c=['#5fc77a','#ff6b57','#4c8fd6'][i];B(g,.48,.48,.48,mat(c,{r:.6}),0,0,0,.05);B(g,.26,.26,.02,mat('#fff6ea'),0,0,.245,.01);return {g,box:[[0,0,.48,.48]],lb:4,bounce:.2}}
+  const c=['#c8453b','#2f7f83','#e9b44c','#5a4a8a','#3f8a55','#d9803f'][i%6],h=.95-(i%3)*.1,w=.3-(i%2)*.06;
+  B(g,w,h,.8,mat(c,{r:.75}),0,0,0,.03);B(g,w-.08,h-.06,.03,mat('#fff3da'),0,0,-.4,.01);B(g,w+.01,.07,.5,mat('#ffe9b5',{r:.5}),0,h*.28,.16,.01);return {g,box:[[0,0,w,h]],lb:5};
+}
 
 /* ---------- Damage marks, drawn once on small canvases ---------- */
 const MARK={};
@@ -219,6 +276,7 @@ function markTex(kind){
     if(kind==='shatter'){x.fillStyle='#05070a';x.beginPath();for(let i=0;i<11;i++){const a=i/11*6.28,q=20+R()*34;x.lineTo(128+Math.cos(a)*q,128+Math.sin(a)*q)}x.fill();x.fillStyle='#ffffff38';for(let i=0;i<9;i++){x.beginPath();for(let j=0;j<3;j++)x.lineTo(20+R()*216,20+R()*216);x.fill()}}}
   if(kind==='tear'){x.fillStyle='#2c1a18';x.beginPath();x.moveTo(20,120);for(let i=1;i<8;i++)x.lineTo(20+i*27,120-30*Math.sin(i/8*3.14)-R()*14);x.lineTo(238,132);for(let i=7;i>0;i--)x.lineTo(20+i*27,140+30*Math.sin(i/8*3.14)+R()*14);x.fill();x.fillStyle='#fffaf0';for(let i=0;i<26;i++){x.beginPath();x.arc(50+R()*156,130+(R()-.5)*44,7+R()*11,0,7);x.fill()}}
   if(kind==='dent')for(let i=0;i<2;i++){const px=100+i*62,py=112+i*40,r=74-i*26,g=x.createRadialGradient(px-9,py-11,3,px,py,r);g.addColorStop(0,'#000000a8');g.addColorStop(.55,'#00000050');g.addColorStop(.78,'#ffffff80');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,256,256)}
+  if(kind==='paint'){x.fillStyle='#fff';x.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.283,q=62+(i%4===0?34*R():0)+R()*12;x.lineTo(128+Math.cos(a)*q,112+Math.sin(a)*q)}x.fill();for(let i=0;i<5;i++){const u=78+i*25,l=30+R()*58;x.fillRect(u-6,120,12,l);x.beginPath();x.arc(u,120+l,8,0,7);x.fill()}for(let i=0;i<14;i++){const a=R()*6.28,q=88+R()*34;x.beginPath();x.arc(128+Math.cos(a)*q,118+Math.sin(a)*q,3+R()*8,0,7);x.fill()}}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   return MARK[kind]=new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-3});
 }
