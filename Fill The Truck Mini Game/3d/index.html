@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fill the Truck 3D</title>
+<meta name="description" content="Load a rental truck yourself, item by item, without breaking the furniture. A free 3D moving game.">
+<meta property="og:title" content="Fill the Truck 3D">
+<meta property="og:description" content="Can you load the truck without breaking anything?">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Permanent+Marker&display=swap">
+<style>
+:root{--ink:#2b1a2e;--paper:#fff6ea;--truck:#0f7c80;--hurt:#c81f2b;--sky:#ffb58a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--sky);color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+h1,h2,p,ul{margin:0}
+button{border:0;border-radius:14px;min-height:48px;padding:0 18px;font:800 18px/1 Archivo,sans-serif;color:var(--ink);background:var(--paper);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:active{transform:translateY(2px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;inset:0}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#hud{position:fixed;inset:0 0 auto;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
+#hud>div{max-width:560px;margin:auto;background:var(--paper);border-radius:16px;display:grid;grid-template-columns:1fr 1fr .8fr 84px;align-items:center;padding:6px 6px 6px 14px;height:68px}
+#hud small{display:block;font-size:13px;line-height:1.2}
+#hud b{font-weight:850;font-stretch:88%;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+#dmg{color:var(--hurt)}
+#next{background:#f3dfc6;border-radius:11px;height:56px;position:relative;text-align:center}
+#next img{position:absolute;right:3px;bottom:2px;height:42px;width:78px;object-fit:contain}
+#next span{position:absolute;left:7px;top:1px;font-size:13px;line-height:16px;font-weight:700;z-index:1}
+#pad{position:fixed;inset:auto 0 0;padding:0 10px max(12px,env(safe-area-inset-bottom));pointer-events:none}
+#pad>div{max-width:560px;margin:auto;display:grid;grid-template-columns:1fr 1.5fr 52px;gap:8px}
+#pad button{pointer-events:auto;height:58px}
+#go{background:var(--hurt);color:#fff;font-size:21px}
+#snd{padding:0;display:grid;place-items:center}
+#snd svg{width:26px}
+#pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pops div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:850;font-stretch:90%;font-size:19px;line-height:1.1;text-align:center;background:var(--hurt);color:#fff;border-radius:10px;padding:6px 11px;animation:up 1.5s ease-out forwards}
+#pops .soft{background:var(--ink)}
+@keyframes up{0%{opacity:0;margin-top:14px}12%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-54px}}
+.sheet{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;z-index:5}
+#intro{justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));text-align:center}
+#intro h1{font-weight:900;font-stretch:112%;font-size:clamp(40px,12vw,68px);line-height:.95;letter-spacing:-.02em;text-wrap:balance}
+#intro .how{background:var(--paper);border-radius:20px;padding:16px;width:100%;max-width:460px;text-align:left}
+#intro li{margin:5px 0}#intro ul{padding-left:20px;margin-bottom:12px}
+.go{width:100%;height:60px;background:var(--hurt);color:#fff;font-size:22px}
+#end{justify-content:flex-end}
+#end>div{background:var(--paper);width:100%;max-width:500px;max-height:84dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(18px,env(safe-area-inset-bottom));touch-action:pan-y}
+@media(min-width:700px) and (min-height:640px){#end{justify-content:center}#end>div{border-radius:22px}}
+#end h2{font-weight:900;font-stretch:106%;font-size:33px;line-height:1.05;margin-bottom:6px;text-wrap:balance}
+#bill{margin:14px 0}
+#bill div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ecd9bf;font-variant-numeric:tabular-nums}
+#bill span:last-child{white-space:nowrap;flex:none}
+#bill .m span:last-child{color:var(--hurt);font-weight:700}
+#bill .t{font:850 25px/1.3 Archivo,sans-serif;border:0;padding-top:10px}
+#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-weight:700;font-size:20px;background:var(--sky);z-index:9}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="pops"></div>
+<div id="hud" hidden><div>
+  <div><small>Saved</small><b id="sav">$0</b></div>
+  <div><small>Broken</small><b id="dmg">$0</b></div>
+  <div><small>Full</small><b id="full">0%</b></div>
+  <div id="next"><span>Next</span><img id="nimg" alt=""></div>
+</div></div>
+<div id="pad" hidden><div>
+  <button id="turn">Turn</button><button id="go">Let go</button>
+  <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+</div></div>
+<section class="sheet" id="intro" hidden>
+  <h1>Fill the Truck</h1>
+  <div class="how">
+    <ul>
+      <li><b>Drag</b> to steer. <b>Tap</b> to turn.</li>
+      <li><b>Let go</b> drops it. Faster, but it lands hard.</li>
+      <li><b>Heavy and metal go low.</b> Cartons, glass and cloth give way.</li>
+      <li>Nothing can stick out above the red line.</li>
+    </ul>
+    <button class="go" id="start">Start loading</button>
+  </div>
+</section>
+<section class="sheet" id="end" hidden><div>
+  <h2 id="head"></h2><p id="note"></p>
+  <div id="bill"></div>
+  <button class="go" id="again">Load again</button>
+</div></section>
+<div id="wait">Backing the truck in…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/planck@1.3.0/dist/planck.min.js"></script>
+<script src="items.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
