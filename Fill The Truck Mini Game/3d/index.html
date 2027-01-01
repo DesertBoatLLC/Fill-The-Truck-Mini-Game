@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Fill the Truck 3D</title>
-<meta name="description" content="Load a rental truck yourself, item by item, without breaking the furniture. A free 3D moving game.">
+<meta name="description" content="Fit the whole house in one truck without breaking the furniture. A free 3D moving game.">
 <meta property="og:title" content="Fill the Truck 3D">
-<meta property="og:description" content="Can you load the truck without breaking anything?">
+<meta property="og:description" content="Can you fit the whole house in one truck?">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Permanent+Marker&display=swap">
 <style>
@@ -22,10 +22,15 @@ button:active{transform:translateY(2px)}
 #stage{position:fixed;inset:0}
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #hud{position:fixed;inset:0 0 auto;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
-#hud>div{max-width:560px;margin:auto;background:var(--paper);border-radius:16px;display:grid;grid-template-columns:1fr 1fr .8fr 84px;align-items:center;padding:6px 6px 6px 14px;height:68px}
+#hud>div{max-width:560px;margin:auto;background:var(--paper);border-radius:16px;display:grid;grid-template-columns:1.1fr .9fr 1fr 84px;align-items:center;padding:6px 6px 14px 14px;height:78px;position:relative}
+#full{color:var(--truck)}
+#gauge{position:absolute;inset:auto 14px 7px;height:7px;border-radius:4px;background:#efdcc2;overflow:hidden}
+#gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .35s}#need{background:#9fcfc9}#bar{background:var(--truck)}
 #hud small{display:block;font-size:13px;line-height:1.2}
 #hud b{font-weight:850;font-stretch:88%;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
 #dmg{color:var(--hurt)}
+#next.last img{display:none}
+#next.last span::after{content:": last one";display:block;font-weight:500}
 #next{background:#f3dfc6;border-radius:11px;height:56px;position:relative;text-align:center}
 #next img{position:absolute;right:3px;bottom:2px;height:42px;width:78px;object-fit:contain}
 #next span{position:absolute;left:7px;top:1px;font-size:13px;line-height:16px;font-weight:700;z-index:1}
@@ -37,7 +42,7 @@ button:active{transform:translateY(2px)}
 #snd svg{width:26px}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #pops div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:850;font-stretch:90%;font-size:19px;line-height:1.1;text-align:center;background:var(--hurt);color:#fff;border-radius:10px;padding:6px 11px;animation:up 1.5s ease-out forwards}
-#pops .soft{background:var(--ink)}
+#pops .soft{background:var(--ink)}#pops .good{background:var(--truck)}
 @keyframes up{0%{opacity:0;margin-top:14px}12%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-54px}}
 .sheet{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;z-index:5}
 #intro{justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));text-align:center}
@@ -45,11 +50,16 @@ button:active{transform:translateY(2px)}
 #intro .how{background:var(--paper);border-radius:20px;padding:16px;width:100%;max-width:460px;text-align:left}
 #intro li{margin:5px 0}#intro ul{padding-left:20px;margin-bottom:12px}
 .go{width:100%;height:60px;background:var(--hurt);color:#fff;font-size:22px}
-#end{justify-content:flex-end}
-#end>div{background:var(--paper);width:100%;max-width:500px;max-height:84dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(18px,env(safe-area-inset-bottom));touch-action:pan-y}
-@media(min-width:700px) and (min-height:640px){#end{justify-content:center}#end>div{border-radius:22px}}
-#end h2{font-weight:900;font-stretch:106%;font-size:33px;line-height:1.05;margin-bottom:6px;text-wrap:balance}
-#bill{margin:14px 0}
+#end,#full1{justify-content:flex-end}
+#end>div,#full1>div{background:var(--paper);width:100%;max-width:500px;max-height:84dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(18px,env(safe-area-inset-bottom));touch-action:pan-y}
+@media(min-width:700px) and (min-height:640px){#end,#full1{justify-content:center}#end>div,#full1>div{border-radius:22px}}
+#end h2,#full1 h2{font-weight:900;font-stretch:106%;font-size:33px;line-height:1.05;margin-bottom:6px;text-wrap:balance}
+.alt{width:100%;margin-top:8px;background:#f0dcc0}
+.aim{font-weight:850;font-size:20px;line-height:1.2;margin-bottom:8px}
+#fitems{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;max-height:190px;overflow:auto}#fitems img{width:68px;height:50px;border-radius:9px;object-fit:cover}
+#trucks{margin:14px 0 4px}#trucks div{display:grid;grid-template-columns:86px 1fr 58px;gap:10px;align-items:center;padding:3px 0}
+#trucks i{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--truck) var(--f),#efdcc2 0)}#trucks b{text-align:right;font-weight:850;font-size:25px;color:var(--truck)}
+#bill{margin:8px 0 14px}
 #bill div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ecd9bf;font-variant-numeric:tabular-nums}
 #bill span:last-child{white-space:nowrap;flex:none}
 #bill .m span:last-child{color:var(--hurt);font-weight:700}
@@ -61,10 +71,11 @@ button:active{transform:translateY(2px)}
 <div id="stage"></div>
 <div id="pops"></div>
 <div id="hud" hidden><div>
-  <div><small>Saved</small><b id="sav">$0</b></div>
+  <div><small>Truck full</small><b id="full">0%</b></div>
+  <div><small>Upstairs</small><b id="left">0</b></div>
   <div><small>Broken</small><b id="dmg">$0</b></div>
-  <div><small>Full</small><b id="full">0%</b></div>
   <div id="next"><span>Next</span><img id="nimg" alt=""></div>
+  <div id="gauge"><i id="need"></i><i id="bar"></i></div>
 </div></div>
 <div id="pad" hidden><div>
   <button id="turn">Turn</button><button id="go">Let go</button>
@@ -73,17 +84,26 @@ button:active{transform:translateY(2px)}
 <section class="sheet" id="intro" hidden>
   <h1>Fill the Truck</h1>
   <div class="how">
+    <p class="aim">Fit the whole house in one truck.</p>
     <ul>
       <li><b>Drag</b> to steer. <b>Tap</b> to turn.</li>
-      <li><b>Let go</b> drops it. Faster, but it lands hard.</li>
-      <li><b>Heavy and metal go low.</b> Cartons, glass and cloth give way.</li>
-      <li>Nothing can stick out above the red line.</li>
+      <li><b>Leave no gaps.</b> Anything over the red line stays upstairs, and that means another trip.</li>
+      <li><b>Heavy and metal go low.</b> What you break, you pay for.</li>
+      <li><b>Let go</b> is faster, but it lands hard.</li>
     </ul>
     <button class="go" id="start">Start loading</button>
+    <button class="alt" id="reset" hidden>Start over with the studio</button>
   </div>
 </section>
+<section class="sheet" id="full1" hidden><div>
+  <h2 id="fhead"></h2><p id="fnote"></p>
+  <div id="fitems"></div>
+  <button class="go" id="trip"></button>
+  <button class="alt" id="leave"></button>
+</div></section>
 <section class="sheet" id="end" hidden><div>
   <h2 id="head"></h2><p id="note"></p>
+  <div id="trucks"></div>
   <div id="bill"></div>
   <button class="go" id="again">Load again</button>
 </div></section>
