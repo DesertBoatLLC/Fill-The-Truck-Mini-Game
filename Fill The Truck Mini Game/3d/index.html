@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fill the Truck 3D</title>
-<meta name="description" content="Fit the whole house in one truck without breaking the furniture. A free 3D moving game.">
+<meta name="description" content="Load the truck tier by tier before the pace gets away from you, and don't break the furniture. A free 3D moving game.">
 <meta property="og:title" content="Fill the Truck 3D">
 <meta property="og:description" content="Can you fit the whole house in one truck?">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -24,21 +24,21 @@ button:active{transform:translateY(2px)}
 #hud{position:fixed;inset:0 0 auto;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
 #hud>div{max-width:560px;margin:auto;background:var(--paper);border-radius:16px;display:grid;grid-template-columns:1.1fr .9fr 1fr 84px;align-items:center;padding:6px 6px 14px 14px;height:78px;position:relative}
 #full{color:var(--truck)}
-#gauge{position:absolute;inset:auto 14px 7px;height:7px;border-radius:4px;background:#efdcc2;overflow:hidden}
-#gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .35s}#need{background:#9fcfc9}#bar{background:var(--truck)}
+#gauge{position:absolute;inset:auto 14px 7px;height:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#gauge div{position:relative;border-radius:4px;background:#efdcc2}#gauge i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:#6fb5b3;transition:width .35s}#gauge i.ok{background:var(--truck)}#gauge u{position:absolute;top:-2px;bottom:-2px;width:3px;border-radius:2px;background:var(--hurt)}
 #hud small{display:block;font-size:13px;line-height:1.2}
 #hud b{font-weight:850;font-stretch:88%;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
 #dmg{color:var(--hurt)}
 #next.last img{display:none}
-#next.last span::after{content:": last one";display:block;font-weight:500}
 #next{background:#f3dfc6;border-radius:11px;height:56px;position:relative;text-align:center}
 #next img{position:absolute;right:3px;bottom:2px;height:42px;width:78px;object-fit:contain}
 #next span{position:absolute;left:7px;top:1px;font-size:13px;line-height:16px;font-weight:700;z-index:1}
 #pad{position:fixed;inset:auto 0 0;padding:0 10px max(12px,env(safe-area-inset-bottom));pointer-events:none}
-#pad>div{max-width:560px;margin:auto;display:grid;grid-template-columns:1fr 1.5fr 52px;gap:8px}
+#pad>div{max-width:560px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr 50px 50px;gap:8px}
 #pad button{pointer-events:auto;height:58px}
 #go{background:var(--hurt);color:#fff;font-size:21px}
-#snd{padding:0;display:grid;place-items:center}
+#snd,#pause{padding:0;display:grid;place-items:center}#pause svg{width:25px}
+#paused{justify-content:center;padding:16px;background:#ffb58ae0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}#paused>div{background:var(--paper);border-radius:22px;padding:22px 20px;width:100%;max-width:380px;text-align:center}#paused h2{font-weight:900;font-stretch:106%;font-size:38px;line-height:1.05}#paused p{margin:6px 0 16px}
 #snd svg{width:26px}
 #pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #pops div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:850;font-stretch:90%;font-size:19px;line-height:1.1;text-align:center;background:var(--hurt);color:#fff;border-radius:10px;padding:6px 11px;animation:up 1.5s ease-out forwards}
@@ -54,6 +54,9 @@ button:active{transform:translateY(2px)}
 #end>div,#full1>div{background:var(--paper);width:100%;max-width:500px;max-height:84dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px max(18px,env(safe-area-inset-bottom));touch-action:pan-y}
 @media(min-width:700px) and (min-height:640px){#end,#full1{justify-content:center}#end>div,#full1>div{border-radius:22px}}
 #end h2,#full1 h2{font-weight:900;font-stretch:106%;font-size:33px;line-height:1.05;margin-bottom:6px;text-wrap:balance}
+#crew{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+#crew button{padding:0 0 3px;min-height:0;border-radius:11px;background:#f3dfc6;font-size:13px;font-weight:700;line-height:1.3;overflow:hidden;border:3px solid transparent}#crew button[aria-pressed=true]{border-color:var(--truck);background:#d5ebe7}#crew img{display:block;width:100%;aspect-ratio:1}
+#fitems b{align-self:center;padding:0 6px}
 .alt{width:100%;margin-top:8px;background:#f0dcc0}
 .aim{font-weight:850;font-size:20px;line-height:1.2;margin-bottom:8px}
 #fitems{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;max-height:190px;overflow:auto}#fitems img{width:68px;height:50px;border-radius:9px;object-fit:cover}
@@ -71,30 +74,38 @@ button:active{transform:translateY(2px)}
 <div id="stage"></div>
 <div id="pops"></div>
 <div id="hud" hidden><div>
-  <div><small>Truck full</small><b id="full">0%</b></div>
-  <div><small>Upstairs</small><b id="left">0</b></div>
+  <div><small id="tier">Tier 1 of 3</small><b id="full">0%</b></div>
+  <div><small>Speed</small><b id="speed">1.0×</b></div>
   <div><small>Broken</small><b id="dmg">$0</b></div>
-  <div id="next"><span>Next</span><img id="nimg" alt=""></div>
-  <div id="gauge"><i id="need"></i><i id="bar"></i></div>
+  <div id="next"><span id="ncount">Next</span><img id="nimg" alt=""></div>
+  <div id="gauge"></div>
 </div></div>
 <div id="pad" hidden><div>
   <button id="turn">Turn</button><button id="go">Let go</button>
+  <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg></button>
   <button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="wav" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
 </div></div>
 <section class="sheet" id="intro" hidden>
   <h1>Fill the Truck</h1>
   <div class="how">
-    <p class="aim">Fit the whole house in one truck.</p>
+    <p class="aim">Who's loading?</p>
+    <div id="crew"></div>
     <ul>
-      <li><b>Drag</b> to steer. <b>Tap</b> to turn.</li>
-      <li><b>Leave no gaps.</b> Anything over the red line stays upstairs, and that means another trip.</li>
-      <li><b>Heavy and metal go low.</b> What you break, you pay for.</li>
-      <li><b>Let go</b> is faster, but it lands hard.</li>
+      <li><b>Drag</b> to steer, <b>tap</b> to turn.</li>
+      <li><b>Fill a tier</b> up to the red line. It gets tied off, and you start the next one in front.</li>
+      <li><b>Three tiers, one truck.</b> What doesn't fit means another trip.</li>
+      <li><b>It keeps getting faster.</b> Put heavy things low.</li>
     </ul>
     <button class="go" id="start">Start loading</button>
     <button class="alt" id="reset" hidden>Start over with the studio</button>
   </div>
 </section>
+<section class="sheet" id="paused" role="dialog" aria-labelledby="ph" hidden><div>
+  <h2 id="ph">Paused</h2><p id="pnote"></p>
+  <button class="go" id="resume">Keep loading</button>
+  <button class="alt" id="restart">Restart this truck</button>
+  <button class="alt" id="pswap">Change loader</button>
+</div></section>
 <section class="sheet" id="full1" hidden><div>
   <h2 id="fhead"></h2><p id="fnote"></p>
   <div id="fitems"></div>
@@ -106,6 +117,7 @@ button:active{transform:translateY(2px)}
   <div id="trucks"></div>
   <div id="bill"></div>
   <button class="go" id="again">Load again</button>
+  <button class="alt" id="swap">Change loader</button>
 </div></section>
 <div id="wait">Backing the truck in…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
